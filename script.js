@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slides.forEach(slide => slide.classList.remove('active'));
             dots.forEach(dot => dot.classList.remove('active'));
             
+            document.querySelectorAll('.review-text.expanded').forEach(text => text.nextElementSibling.click());
             slides[index].classList.add('active');
             dots[index].classList.add('active');
             currentSlideIndex = index;
@@ -85,6 +86,37 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+
+        const readMoreButtons = [];
+        slides.forEach(slide => {
+            const text = slide.querySelector('.review-text');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'read-more-btn';
+            btn.textContent = 'Číst celé';
+            btn.setAttribute('aria-expanded', 'false');
+            btn.addEventListener('click', () => {
+                const expanded = text.classList.toggle('expanded');
+                btn.textContent = expanded ? 'Skrýt' : 'Číst celé';
+                btn.setAttribute('aria-expanded', expanded);
+                if (expanded) {
+                    autoSlideActive = false;
+                    clearInterval(autoSlideInterval);
+                }
+            });
+            text.after(btn);
+            readMoreButtons.push({ text, btn });
+        });
+
+        // Show the button only for reviews that are actually cut off; line counts depend on width and font
+        function updateReadMore() {
+            readMoreButtons.forEach(({ text, btn }) => {
+                btn.hidden = !text.classList.contains('expanded') && text.scrollHeight <= text.clientHeight;
+            });
+        }
+        updateReadMore();
+        document.fonts.ready.then(updateReadMore);
+        window.addEventListener('resize', updateReadMore);
 
         showSlide(0);
         startAutoSlide();

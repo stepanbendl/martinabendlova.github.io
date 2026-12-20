@@ -302,30 +302,32 @@ header {
 }
 
 .carousel-container {
-    position: relative;
+    display: grid;
     overflow: hidden;
     border-radius: 15px;
     min-height: 350px;
 }
 
+/* All slides share one grid cell, so the container is as tall as the longest review and nothing below shifts */
 .review-slide {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
+    grid-area: 1 / 1;
+    display: flex;
+    visibility: hidden;
     opacity: 0;
-    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out, visibility 0s linear 0.5s;
     transform: translateX(20px);
 }
 
 .review-slide.active {
-    position: relative;
+    visibility: visible;
     opacity: 1;
     transform: translateX(0);
+    transition-delay: 0s;
 }
 
 .review-card {
+    flex: 1;
+    position: relative;
     background: linear-gradient(135deg, var(--light-bg) 0%, var(--white) 100%);
     padding: 40px;
     text-align: center;
@@ -340,16 +342,47 @@ header {
     color: var(--text-color);
     margin-bottom: 30px;
     font-style: italic;
-    position: relative;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
 }
 
-.review-text:before {
+.review-text.expanded {
+    display: block;
+    overflow: visible;
+}
+
+.read-more-btn {
+    display: block;
+    margin: -15px auto 25px;
+    padding: 4px 8px;
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.read-more-btn[hidden] {
+    display: none;
+}
+
+.read-more-btn:hover {
+    color: var(--secondary-color);
+    text-decoration: underline;
+}
+
+/* On the card, not the text: line-clamp clips overflow, which would cut the quote mark off */
+.review-card:before {
     content: '"';
     font-size: 4rem;
     color: var(--accent-color);
     position: absolute;
-    top: -20px;
-    left: -10px;
+    top: 15px;
+    left: 20px;
     font-family: serif;
     opacity: 0.3;
 }
